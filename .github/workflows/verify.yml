@@ -1,0 +1,58 @@
+name: Verify PolicyDelta
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    name: Node tests and demo
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: npm test
+      - run: npm run verify
+      - name: Accept the approved baseline
+        run: node src/cli.cjs examples/before.json examples/before.json --checks examples/checks.json
+      - name: Detect the three deliberate demo violations
+        shell: bash
+        run: |
+          status=0
+          node src/cli.cjs examples/before.json examples/after.json --checks examples/checks.json --json > "$RUNNER_TEMP/demo.json" || status=$?
+          test "$status" -eq 2
+          node -e "const r=require(process.argv[1]); require('node:assert/strict').equal(r.checks.filter(c=>!c.passed).length,3)" "$RUNNER_TEMP/demo.json"
+  exporter:
+    name: PowerShell offline tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        run: ./tests/export.test.ps1
+  browser:
+    name: Offline and hosted viewer
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Exercise the generated HTML in Chrome
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser"
+          "$RUNNER_TEMP/browser/bin/pip" install playwright==1.62.0
+          "$RUNNER_TEMP/browser/bin/python" tests/browser_smoke.py
