@@ -1,8 +1,11 @@
 """Smoke-test the generated artifact, including the downloaded offline mode."""
 
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import subprocess
+from threading import Thread
 
 from playwright.sync_api import sync_playwright
 
@@ -20,9 +23,8 @@ def compare_files(page, before, after, rules=None):
     if rules:
         page.locator("#checksFile").set_input_files(rules)
     page.locator("#files button").click()
-    page.wait_for_function(
-        "!document.querySelector('dialog').open || document.querySelector('#error').textContent.length > 0"
-    )
+    # Wait for a visible result without evaluating scripts in the document.
+    page.locator("dialog:not([open]), #error:not(:empty)").first.wait_for(state="attached")
 
 
 def smoke(page):
@@ -73,14 +75,19 @@ def smoke(page):
     compare_files(page, BEFORE, sample)
     assert page.locator("img").count() == 0 and "<img" in page.locator("#list").inner_text()
 
-    # Mock the public origin. Do not send test inputs to a real website.
-    page.route("https://example.test/**", lambda route: route.fulfill(path=VIEWER, content_type="text/html"))
-    page.goto("https://example.test/policy-delta/")
-    page.locator("#load").click()
-    assert page.locator("#files").is_hidden()
-    with page.expect_download() as download:
-        page.locator("a.button").click()
-    assert Path(download.value.path()).read_bytes() == VIEWER.read_bytes()
+    # Exercise real HTTP downloads on loopback, serving only the public demo.
+    handler = partial(SimpleHTTPRequestHandler, directory=str(VIEWER.parent))
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            page.goto(f"http://127.0.0.1:{server.server_port}/")
+            page.locator("#load").click()
+            assert page.locator("#files").is_hidden()
+            with page.expect_download() as download:
+                page.locator("a.button").click()
+            assert Path(download.value.path()).read_bytes() == VIEWER.read_bytes()
+        finally:
+            server.shutdown()
     assert not errors, errors
 
 
