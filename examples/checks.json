@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "name": "Enforce the legacy authentication block",
+      "policyId": "96bbe4cc-ccb8-5fbb-bb44-a1020a0dd9ba",
+      "expect": {
+        "state": "enabled",
+        "conditions.clientAppTypes": ["other", "exchangeActiveSync"],
+        "grantControls.builtInControls": ["block"]
+      }
+    },
+    {
+      "name": "Require both MFA and device compliance",
+      "policyId": "bb2707e3-44a5-5ebd-b7f9-26b2429c7473",
+      "expect": {
+        "state": "enabled",
+        "grantControls.operator": "AND",
+        "grantControls.builtInControls": ["compliantDevice", "mfa"]
+      }
+    },
+    {
+      "name": "Keep the approved list of group exceptions",
+      "policyId": "70a715e2-200e-5ee0-aae0-986592898db0",
+      "expect": { "conditions.users.excludeGroups": [] }
+    },
+    {
+      "name": "Keep the guest MFA policy enabled",
+      "policyId": "9917f61b-d130-50fb-ac09-53c4839674d1",
+      "expect": { "state": "enabled", "grantControls.builtInControls": ["mfa"] }
+    }
+  ]
+}

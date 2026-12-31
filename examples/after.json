@@ -1,0 +1,372 @@
+{
+  "value": [
+    {
+      "id": "96bbe4cc-ccb8-5fbb-bb44-a1020a0dd9ba",
+      "displayName": "Block legacy authentication",
+      "state": "enabledForReportingButNotEnforced",
+      "conditions": {
+        "applications": {
+          "includeApplications": ["All"],
+          "excludeApplications": [],
+          "includeUserActions": []
+        },
+        "users": {
+          "includeUsers": ["All"],
+          "excludeUsers": [],
+          "includeGroups": [],
+          "excludeGroups": [],
+          "includeRoles": [],
+          "excludeRoles": []
+        },
+        "clientAppTypes": ["exchangeActiveSync", "other"],
+        "signInRiskLevels": [],
+        "userRiskLevels": []
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": ["block"],
+        "customAuthenticationFactors": [],
+        "termsOfUse": []
+      },
+      "sessionControls": null
+    },
+    {
+      "id": "70a715e2-200e-5ee0-aae0-986592898db0",
+      "displayName": "Require MFA for administrators",
+      "state": "enabled",
+      "conditions": {
+        "applications": {
+          "includeApplications": ["All"],
+          "excludeApplications": [],
+          "includeUserActions": []
+        },
+        "users": {
+          "includeUsers": [],
+          "excludeUsers": [],
+          "includeGroups": ["b797b13b-dc5e-591b-b0a4-d01df4d93794"],
+          "excludeGroups": ["661e375a-e125-5706-9e23-dce726779dea"],
+          "includeRoles": [],
+          "excludeRoles": []
+        },
+        "clientAppTypes": ["all"],
+        "signInRiskLevels": [],
+        "userRiskLevels": []
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": ["mfa"],
+        "customAuthenticationFactors": [],
+        "termsOfUse": []
+      },
+      "sessionControls": null
+    },
+    {
+      "id": "bb2707e3-44a5-5ebd-b7f9-26b2429c7473",
+      "displayName": "Require compliant devices",
+      "state": "enabled",
+      "conditions": {
+        "applications": {
+          "includeApplications": ["Office365"],
+          "excludeApplications": [],
+          "includeUserActions": []
+        },
+        "users": {
+          "includeUsers": [],
+          "excludeUsers": [],
+          "includeGroups": ["ac07c36a-616d-5356-83b4-af196383bb71"],
+          "excludeGroups": [],
+          "includeRoles": [],
+          "excludeRoles": []
+        },
+        "clientAppTypes": ["all"],
+        "signInRiskLevels": [],
+        "userRiskLevels": []
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": ["mfa", "compliantDevice"],
+        "customAuthenticationFactors": [],
+        "termsOfUse": []
+      },
+      "sessionControls": null
+    },
+    {
+      "id": "9917f61b-d130-50fb-ac09-53c4839674d1",
+      "displayName": "Require MFA for guest access",
+      "state": "enabled",
+      "conditions": {
+        "applications": {
+          "includeApplications": ["All"],
+          "excludeApplications": [],
+          "includeUserActions": []
+        },
+        "users": {
+          "includeUsers": ["GuestsOrExternalUsers"],
+          "excludeUsers": [],
+          "includeGroups": [],
+          "excludeGroups": [],
+          "includeRoles": [],
+          "excludeRoles": []
+        },
+        "clientAppTypes": ["all"],
+        "signInRiskLevels": [],
+        "userRiskLevels": []
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": ["mfa"],
+        "customAuthenticationFactors": [],
+        "termsOfUse": []
+      },
+      "sessionControls": null
+    },
+    {
+      "id": "a3cf0e88-db19-5781-a0ed-09dc7bba3bd5",
+      "displayName": "Protect mobile Office apps",
+      "state": "enabled",
+      "conditions": {
+        "applications": {
+          "includeApplications": ["Office365"],
+          "excludeApplications": [],
+          "includeUserActions": []
+        },
+        "users": {
+          "includeUsers": ["All"],
+          "excludeUsers": [],
+          "includeGroups": [],
+          "excludeGroups": [],
+          "includeRoles": [],
+          "excludeRoles": []
+        },
+        "clientAppTypes": ["mobileAppsAndDesktopClients"],
+        "signInRiskLevels": [],
+        "userRiskLevels": [],
+        "platforms": {
+          "includePlatforms": ["android", "iOS"],
+          "excludePlatforms": []
+        }
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": ["compliantApplication"],
+        "customAuthenticationFactors": [],
+        "termsOfUse": []
+      },
+      "sessionControls": null
+    },
+    {
+      "id": "18f1e8b4-de2c-52d1-8e78-95eab6ffa79d",
+      "displayName": "Block high-risk sign-ins",
+      "state": "enabled",
+      "conditions": {
+        "applications": {
+          "includeApplications": ["All"],
+          "excludeApplications": [],
+          "includeUserActions": []
+        },
+        "users": {
+          "includeUsers": ["All"],
+          "excludeUsers": [],
+          "includeGroups": [],
+          "excludeGroups": [],
+          "includeRoles": [],
+          "excludeRoles": []
+        },
+        "clientAppTypes": ["all"],
+        "signInRiskLevels": ["high"],
+        "userRiskLevels": []
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": ["block"],
+        "customAuthenticationFactors": [],
+        "termsOfUse": []
+      },
+      "sessionControls": null
+    },
+    {
+      "id": "2db69539-866f-516e-9ff8-4eaf4f10c2d3",
+      "displayName": "Require MFA for risky users",
+      "state": "enabled",
+      "conditions": {
+        "applications": {
+          "includeApplications": ["All"],
+          "excludeApplications": [],
+          "includeUserActions": []
+        },
+        "users": {
+          "includeUsers": ["All"],
+          "excludeUsers": [],
+          "includeGroups": [],
+          "excludeGroups": [],
+          "includeRoles": [],
+          "excludeRoles": []
+        },
+        "clientAppTypes": ["all"],
+        "signInRiskLevels": [],
+        "userRiskLevels": ["high", "medium"]
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": ["mfa"],
+        "customAuthenticationFactors": [],
+        "termsOfUse": []
+      },
+      "sessionControls": null
+    },
+    {
+      "id": "0176f378-9498-5c9d-8ef0-ed0b35359c90",
+      "displayName": "Restrict payroll to office networks",
+      "state": "enabled",
+      "conditions": {
+        "applications": {
+          "includeApplications": ["577a4b95-2156-5ed5-8df2-8887ff641878"],
+          "excludeApplications": [],
+          "includeUserActions": []
+        },
+        "users": {
+          "includeUsers": ["All"],
+          "excludeUsers": [],
+          "includeGroups": [],
+          "excludeGroups": [],
+          "includeRoles": [],
+          "excludeRoles": []
+        },
+        "clientAppTypes": ["all"],
+        "signInRiskLevels": [],
+        "userRiskLevels": [],
+        "locations": {
+          "includeLocations": ["All"],
+          "excludeLocations": ["e0df8845-5c73-5130-8a76-31b0836cfeda"]
+        }
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": ["block"],
+        "customAuthenticationFactors": [],
+        "termsOfUse": []
+      },
+      "sessionControls": null
+    },
+    {
+      "id": "0ef80638-1836-50b2-87ac-91b05d62343b",
+      "displayName": "Require MFA to register devices",
+      "state": "enabled",
+      "conditions": {
+        "applications": {
+          "includeApplications": [],
+          "excludeApplications": [],
+          "includeUserActions": ["urn:user:registerdevice"]
+        },
+        "users": {
+          "includeUsers": ["All"],
+          "excludeUsers": [],
+          "includeGroups": [],
+          "excludeGroups": [],
+          "includeRoles": [],
+          "excludeRoles": []
+        },
+        "clientAppTypes": ["all"],
+        "signInRiskLevels": [],
+        "userRiskLevels": []
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": ["mfa"],
+        "customAuthenticationFactors": [],
+        "termsOfUse": []
+      },
+      "sessionControls": null
+    },
+    {
+      "id": "ce184059-9112-521d-91fb-d2b5a670e0c2",
+      "displayName": "Block contractors from admin portals",
+      "state": "enabled",
+      "conditions": {
+        "applications": {
+          "includeApplications": ["MicrosoftAdminPortals"],
+          "excludeApplications": [],
+          "includeUserActions": []
+        },
+        "users": {
+          "includeUsers": [],
+          "excludeUsers": [],
+          "includeGroups": ["52b0f9c6-eddf-58d7-b853-e613540e7c93"],
+          "excludeGroups": [],
+          "includeRoles": [],
+          "excludeRoles": []
+        },
+        "clientAppTypes": ["all"],
+        "signInRiskLevels": [],
+        "userRiskLevels": []
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": ["block"],
+        "customAuthenticationFactors": [],
+        "termsOfUse": []
+      },
+      "sessionControls": null
+    },
+    {
+      "id": "471026d0-f6eb-5d6a-a445-e629ed791e11",
+      "displayName": "Protect security info registration",
+      "state": "enabled",
+      "conditions": {
+        "applications": {
+          "includeApplications": [],
+          "excludeApplications": [],
+          "includeUserActions": ["urn:user:registersecurityinfo"]
+        },
+        "users": {
+          "includeUsers": ["All"],
+          "excludeUsers": [],
+          "includeGroups": [],
+          "excludeGroups": [],
+          "includeRoles": [],
+          "excludeRoles": []
+        },
+        "clientAppTypes": ["all"],
+        "signInRiskLevels": [],
+        "userRiskLevels": []
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": ["mfa"],
+        "customAuthenticationFactors": [],
+        "termsOfUse": []
+      },
+      "sessionControls": null
+    },
+    {
+      "id": "1acae9d7-d6ce-59b4-a213-5f60f15f6ccb",
+      "displayName": "Require MFA for remote access",
+      "state": "enabled",
+      "conditions": {
+        "applications": {
+          "includeApplications": ["da377317-52ec-528f-8449-27699da52416"],
+          "excludeApplications": [],
+          "includeUserActions": []
+        },
+        "users": {
+          "includeUsers": ["All"],
+          "excludeUsers": [],
+          "includeGroups": [],
+          "excludeGroups": [],
+          "includeRoles": [],
+          "excludeRoles": []
+        },
+        "clientAppTypes": ["all"],
+        "signInRiskLevels": [],
+        "userRiskLevels": []
+      },
+      "grantControls": {
+        "operator": "OR",
+        "builtInControls": ["mfa"],
+        "customAuthenticationFactors": [],
+        "termsOfUse": []
+      },
+      "sessionControls": null
+    }
+  ]
+}
