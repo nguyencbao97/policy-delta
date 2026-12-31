@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 1010" width="1600" height="1010" role="img" aria-labelledby="title desc">
+  <title id="title">What changes from AND to OR?</title>
+  <desc id="desc">PolicyDelta compares one synthetic Microsoft Entra Conditional Access grant. With neither MFA nor a compliant device, both versions fail. With a compliant device alone or MFA alone, AND fails and OR passes. With both, both pass. Other policies can still block access.</desc>
+  <defs>
+    <g id="fail" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round">
+      <circle r="17"/><path d="M-6 -6L6 6M-6 6L6 -6"/>
+    </g>
+    <g id="pass" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <circle r="17"/><path d="M-8 0L-2 6L9 -6"/>
+    </g>
+    <path id="arrow" d="M0 0H62 M50 -12L62 0L50 12" stroke="#57e0c3" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+  <rect width="1600" height="1010" fill="#0b182b"/>
+  <g font-family="Inter, Arial, Liberation Sans, sans-serif" fill="#f7faff">
+    <g transform="translate(80,54)">
+      <path d="M0 48L28 0L56 48H21L27 38H39L28 19L11 48Z" fill="#57e0c3"/>
+      <text x="74" y="38" font-size="39" font-weight="700" letter-spacing="-1.5">PolicyDelta</text>
+    </g>
+    <text x="1520" y="88" font-size="27" fill="#b7cadd" text-anchor="end" letter-spacing="1.5">Microsoft Entra Conditional Access</text>
+
+    <text x="76" y="226" font-weight="700" font-size="85" letter-spacing="-3.4">What changes from <tspan fill="#57e0c3">AND</tspan> to <tspan fill="#57e0c3">OR</tspan>?</text>
+    <text x="80" y="299" font-size="40" fill="#c2d1e1" letter-spacing="-.6">Two more combinations pass because either control is enough.</text>
+
+    <!-- Each input pair corresponds to one row of the sample report's matrix. -->
+    <path d="M80 366H1520M80 873H1520" stroke="#485f77" stroke-width="2"/>
+    <rect x="80" y="552" width="1440" height="214" fill="#103343"/>
+    <path d="M84 552V766" stroke="#57e0c3" stroke-width="8"/>
+    <path d="M80 445H1520M80 552H1520M80 659H1520M80 766H1520M760 366V873" fill="none" stroke="#35516a" stroke-width="2"/>
+    <g font-size="32" font-weight="700" text-anchor="middle">
+      <text x="222" y="418">MFA met</text>
+      <text x="540" y="418">Device compliant</text>
+      <text x="950" y="418">Before <tspan fill="#b7cadd">· AND</tspan></text>
+      <text x="1330" y="418">After <tspan fill="#57e0c3">· OR</tspan></text>
+    </g>
+    <g font-size="40" text-anchor="middle">
+      <text x="222" y="513" fill="#adc1d7">No</text>
+      <text x="540" y="513" fill="#adc1d7">No</text>
+      <text x="222" y="620" fill="#adc1d7">No</text>
+      <text x="540" y="620">Yes</text>
+      <text x="222" y="727">Yes</text>
+      <text x="540" y="727" fill="#adc1d7">No</text>
+      <text x="222" y="834">Yes</text>
+      <text x="540" y="834">Yes</text>
+    </g>
+    <g font-size="40" font-weight="700">
+      <g color="#adc1d7" fill="#adc1d7">
+        <use xlink:href="#fail" x="902" y="499"/><text x="939" y="513">Fail</text>
+        <use xlink:href="#fail" x="1282" y="499"/><text x="1319" y="513">Fail</text>
+        <use xlink:href="#fail" x="902" y="606"/><text x="939" y="620">Fail</text>
+        <use xlink:href="#fail" x="902" y="713"/><text x="939" y="727">Fail</text>
+      </g>
+      <g color="#57e0c3" fill="#57e0c3">
+        <use xlink:href="#arrow" x="1109" y="606"/>
+        <use xlink:href="#arrow" x="1109" y="713"/>
+        <use xlink:href="#pass" x="1282" y="606"/><text x="1319" y="620">Pass</text>
+        <use xlink:href="#pass" x="1282" y="713"/><text x="1319" y="727">Pass</text>
+      </g>
+      <g color="#f7faff">
+        <use xlink:href="#pass" x="902" y="820"/><text x="939" y="834">Pass</text>
+        <use xlink:href="#pass" x="1282" y="820"/><text x="1319" y="834">Pass</text>
+      </g>
+    </g>
+
+    <text x="80" y="949" font-size="26" fill="#adc1d7">Synthetic data · One grant only · Other policies still apply.</text>
+    <text x="1520" y="949" text-anchor="end" font-size="27" font-weight="700" fill="#57e0c3">github.com/nguyencbao97/policy-delta</text>
+  </g>
+</svg>

@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore changes in Microsoft Entra Conditional Access with synthetic snapshots and an offline comparison tool.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
+  <title>PolicyDelta · Microsoft Entra Conditional Access</title>
+  <style>:root {
+  --ink: #102138; --muted: #53657a; --line: #dce4e9; --teal: #006e63;
+  --wash: #ebf8f5; --navy: #0b182b; --paper: #fff;
+  color: var(--ink); background: #f4f7f9;
+  font: 15px/1.48 Inter, "Segoe UI", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+* {box-sizing:border-box}
+body,h1,h2,h3,p,pre {margin:0}
+[hidden],.symbols {display:none!important}
+button,input,.button {font:inherit; color:inherit}
+button,.button,.repo,.brand,.actions,.nav,.titlebar,.tabs,.toolbar,#filters,.search,.topline,#sources,h3,footer {
+  display:flex; align-items:center; gap:9px;
+}
+button,.button {
+  border:1px solid #ccd7e0; background:white; border-radius:8px; padding:10px 15px;
+  cursor:pointer; font-size:14px; font-weight:600; justify-content:center; text-decoration:none;
+}
+button:hover {background:#f1f6f7}
+button,.button,a {transition:background-color .14s}
+:focus-visible {outline:3px solid #1fa190; outline-offset:2px}
+.icon {width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0}
+.primary {background:var(--teal); border-color:var(--teal); color:white}
+.primary:hover {background:#00594e}
+.wrap {width:min(1160px,92%); margin:auto}
+header {background:var(--navy); color:white}
+.nav {min-height:68px; gap:24px}
+.brand {font-size:23px; font-weight:700; letter-spacing:-1px}
+.nav-sub {border-left:1px solid #39475b; color:#cad4df; padding-left:22px; font-size:14px}
+#origin {margin-left:auto; color:#9de7d9; font-size:13px; font-weight:500}
+#origin:before {content:''; display:inline-block; background:#57e0c3; width:7px; height:7px; border-radius:50%; margin-right:8px; vertical-align:2px}
+.repo {color:white; text-decoration:none; border:1px solid #485469; font-size:13px; padding:6px 12px; border-radius:7px}
+.repo:hover {background:#23354b}
+.titlebar,.toolbar,footer,h3 {justify-content:space-between}
+.titlebar {padding:30px 0 22px; gap:17px; flex-wrap:wrap}
+h1,h2,h3 {font-weight:650; line-height:1.22; letter-spacing:-.035em; text-wrap:balance}
+h1 {font-size:clamp(25px,3.5vw,34px)}
+h2 {font-size:25px; margin:10px 0 14px; overflow-wrap:anywhere}
+h3 {font-size:17px; margin:20px 0 11px}
+h3 span {font-size:12px; font-weight:500; color:var(--teal); letter-spacing:0; text-align:right}
+#sources,.path,.raw,.value {font:13px/1.5 ui-monospace, "SFMono-Regular", Consolas, monospace; overflow-wrap:anywhere}
+#sources {margin-top:7px; color:var(--muted)}
+#sources .icon {width:16px}
+#summary,aside,article {border:1px solid var(--line); background:white; border-radius:13px; box-shadow:0 2px 4px #14253504}
+#summary {display:grid; grid-template-columns:.96fr 1.2fr 1fr 1fr; padding:18px 0}
+.metric {padding:1px 24px; border-right:1px solid var(--line)}
+.metric:last-child {border-right:0}
+.eyebrow {font-size:11px; font-weight:650; letter-spacing:.09em; color:var(--muted); text-transform:uppercase}
+.metric strong {display:block; font-weight:650; font-size:28px; line-height:1.3; letter-spacing:-.04em; margin:5px 0 2px; font-variant-numeric:tabular-nums}
+small,.note,.empty {color:var(--muted); display:block; font-size:13px}
+.toolbar {margin:23px 0 16px; gap:18px; border-bottom:1px solid #d4dee5}
+.tabs {gap:24px}
+.tabs button {font-size:15px; font-weight:600; color:var(--muted); padding:13px 1px 16px; border:0; background:none; border-radius:0; border-bottom:3px solid transparent; margin-bottom:-1px}
+.tabs button[aria-pressed=true] {color:var(--teal); border-color:var(--teal)}
+.tabs span {border-radius:6px; padding:1px 7px; background:#e4ebf0; font-size:12px}
+.tabs [aria-pressed=true] span {background:#d5ede7}
+.search {border:1px solid #d1dbe3; border-radius:8px; padding:7px 11px; margin-bottom:10px; background:white; color:var(--muted)}
+.search input {border:0; background:none; width:195px; min-width:0; font-size:13px}
+.search input:focus {outline:none}
+.search:focus-within {outline:2px solid var(--teal)}
+#workspace {display:grid; grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr); gap:18px; align-items:start}
+aside {overflow:hidden}
+#filters {padding:13px; gap:4px; border-bottom:1px solid var(--line); flex-wrap:wrap}
+#filters button {border:0; padding:7px 11px; font-size:13px; color:var(--muted)}
+#filters button[aria-pressed=true] {background:#162a41; color:white}
+#list {max-height:530px; overflow:auto}
+.item {position:relative; padding:19px 20px; text-align:left; width:100%; justify-content:space-between; border:0; border-radius:0; border-bottom:1px solid #e4eaef; font-weight:400}
+.item:last-child {border-bottom:0}
+.item:focus-visible {outline-offset:-3px}
+.item[aria-pressed=true] {background:var(--wash); box-shadow:inset 4px 0 var(--teal)}
+.names {min-width:0; overflow-wrap:anywhere}
+.names b {display:block; font-size:15px; font-weight:600; margin-bottom:4px; letter-spacing:-.02em}
+.badge {display:inline-flex; flex:none; align-items:center; padding:4px 9px; gap:6px; border-radius:6px; font-weight:600; font-size:12px}
+.badge:before {content:''; width:6px; height:6px; border-radius:50%; background:currentColor}
+.high,.failed {background:#fdebec; color:#a42136}
+.review {background:#fff1d7; color:#8b5102}
+.info {background:#e9eff8; color:#355d8a}
+.passed {background:#dbf7ec; color:#006e50}
+article {padding:22px 26px; scroll-margin-top:10px}
+article:focus {outline:0}
+.topline {gap:12px}
+.lead {color:var(--muted); margin-bottom:18px; font-size:15px}
+.path {font-size:12px; color:var(--muted)}
+.field {padding:13px 16px; background:#f6f8fa; border:1px solid #e0e7ec; border-radius:9px; margin:10px 0}
+.pair {display:grid; grid-template-columns:1fr auto 1fr; gap:16px; margin-top:9px; align-items:center}
+.pair>div {min-width:0}
+.value,.raw {white-space:pre-wrap; max-height:222px; overflow:auto; tab-size:2}
+.value {font-size:14px; margin-top:3px; font-weight:600}
+.pair>div:last-child .value {color:var(--teal)}
+.arrow {color:#607080; font-size:20px}
+table {border:1px solid var(--line); border-spacing:0; width:100%; border-radius:8px; overflow:hidden; font-size:14px; text-align:center}
+th,td {padding:8px 5px; border-bottom:1px solid #e3eaef}
+tr:last-child td {border:0}
+th {color:var(--muted); font-weight:550; font-size:12px; background:#f6f8fa}
+.changed {background:var(--wash)}
+.changed td:first-child {box-shadow:inset 3px 0 #179888}
+.good,.miss {font-weight:600; color:var(--teal)}
+.miss {color:#5b687a}
+.note {font-size:12px; line-height:1.55; margin-top:10px}
+details {margin-top:15px; font-size:13px; border-top:1px solid var(--line); padding-top:13px}
+summary {cursor:pointer; color:var(--teal); font-weight:600}
+.raw {margin-top:10px; background:var(--navy); padding:14px; border-radius:7px; color:#cde3f1; font-size:12px; max-height:380px}
+.empty {padding:22px; text-align:center}
+footer {font-size:12px; color:var(--muted); padding:24px 0 30px; flex-wrap:wrap}
+dialog {width:min(460px,94%); padding:30px; background:white; color:var(--ink); border:1px solid var(--line); border-radius:14px}
+dialog::backdrop {background:#07162a95}
+dialog h2 {margin:0 24px 16px 0}
+#dismiss {position:absolute; top:16px; right:14px; border:0; padding:8px}
+dialog p {color:var(--muted); margin-bottom:18px}
+dialog label {display:block; font-size:14px; font-weight:600; margin:12px 0}
+input[type=file] {display:block; width:100%; padding:9px; border:1px solid var(--line); border-radius:6px; margin-top:5px; font-size:13px; font-weight:400}
+#error {color:#a42136; font-size:13px; margin:15px 0; overflow-wrap:anywhere}
+@media(max-width:1020px) {
+  .wrap {width:94%} .metric {padding:0 12px} .item {padding:15px 14px}
+  #filters button {padding:6px 8px; font-size:12px}
+  .metric small {font-size:12px} #workspace {gap:14px}
+}
+@media(max-width:830px) {
+  #workspace {grid-template-columns:minmax(0,1fr)} #list {max-height:245px}
+  .nav-sub {display:none} .nav {gap:12px}
+  #summary {grid-template-columns:1fr 1.15fr; row-gap:18px} .metric:nth-child(even) {border-right:0}
+  .toolbar {align-items:stretch; flex-direction:column; gap:10px; border:0; margin:12px 0}
+  .search {margin:0} .search input {width:100%; font-size:16px}
+  .tabs {border-bottom:1px solid var(--line)}
+  .item {padding:13px 16px} .names b {margin-bottom:1px}
+  article {padding:18px} #filters {padding:10px}
+  .titlebar {padding:22px 0 18px}
+}
+@media(max-width:540px) {
+  .wrap {width:92%} .nav {min-height:58px} .brand {font-size:19px; gap:7px}
+  .brand svg {width:25px} .repo {border:0; padding:0; font-size:12px}
+  .repo .icon {display:none} #origin {font-size:11px} #origin:before {margin-right:5px}
+  .metric strong {font-size:23px} .metric small {font-size:11px}
+  .metric {padding:0 11px} .eyebrow {font-size:10px}
+  .tabs {gap:14px} .tabs button {font-size:13px; gap:5px; padding:10px 0}
+  .tabs span {padding:0 5px} .actions {flex-wrap:wrap}
+  .actions button {font-size:13px; padding:9px 12px}
+  #filters {gap:1px; padding:8px}
+  .names b {font-size:14px} .names small {font-size:12px}
+  .item {padding:13px} .badge {padding:4px 7px; font-size:11px}
+  h2 {font-size:21px} h3 {font-size:15px} h3 span {font-size:11px}
+  .pair {gap:7px} .value {font-size:12px} .field {padding:11px}
+  table {font-size:13px} th {font-size:11px} th,td {padding:7px 4px}
+}
+#picker {display:none}
+@media (max-width:830px) {
+  #picker:not([hidden]) {display:block; width:calc(100% - 22px); background:white; color:var(--ink); border:0; margin:9px 11px; padding:4px; font-family:inherit; font-size:15px; font-weight:600}
+  #picker:not([hidden]) + #list {display:none}
+  .toolbar {gap:7px}
+  .search {display:none}
+  #filters {justify-content:space-between}
+  #filters button {flex:1}
+}
+@media (max-width:540px) {
+  #summary {padding:11px 0; row-gap:10px}
+  .metric strong {margin:2px 0 0; font-size:21px}
+  .metric small {display:none}
+  .titlebar {gap:12px; padding:18px 0 14px}
+  .actions button {padding:8px 11px}
+}
+</style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="open" viewBox="0 0 24 24"><path d="M3 6h6l2 3h10v10H3zM3 12h18"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3 6v5c0 5 6 10 9 11 3-1 9-6 9-11V6zM8 12l3 3 5-6"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M6 8v8m12-8c0 6-12 2-12 8"/></symbol>
+  </svg>
+  <header><div class="wrap nav">
+    <div class="brand"><svg width="34" height="31" viewBox="0 0 56 48" aria-hidden="true"><path d="M0 48L28 0L56 48H21L27 38H39L28 19L11 48Z" fill="#57e0c3"/></svg>PolicyDelta</div>
+    <span class="nav-sub">Microsoft Entra ID</span>
+    <span id="origin">Synthetic demo</span>
+    <a href="https://github.com/nguyencbao97/policy-delta" target="_blank" rel="noopener noreferrer" class="repo"><svg class="icon" aria-hidden="true"><use href="#branch"/></svg>GitHub</a>
+  </div></header>
+  <main class="wrap">
+    <div class="titlebar">
+      <div>
+        <h1>Conditional Access review</h1>
+        <div id="sources"><span id="baseline"></span><svg class="icon" aria-label="to"><use href="#arrow"/></svg><span id="current"></span></div>
+      </div>
+      <div class="actions">
+        <button id="reset" hidden>Reset demo</button>
+        <button id="export"><svg class="icon" aria-hidden="true"><use href="#download"/></svg>Export JSON</button>
+        <button class="primary" id="load"><svg class="icon" aria-hidden="true"><use href="#open"/></svg><span id="loadLabel">Use offline</span></button>
+      </div>
+    </div>
+    <section aria-label="Comparison summary" id="summary"></section>
+    <div class="toolbar">
+      <div class="tabs">
+        <button id="changes" aria-pressed="true">Policy changes <span></span></button>
+        <button id="checks" aria-pressed="false">Baseline checks <span></span></button>
+      </div>
+      <label class="search"><svg class="icon" aria-hidden="true"><use href="#search"/></svg><input type="search" id="query" autocomplete="off" aria-label="Search results" placeholder="Search policies"></label>
+    </div>
+    <div id="workspace">
+      <aside aria-label="Results"><div id="filters"></div><select id="picker" aria-label="Select a result"></select><div id="list"></div></aside>
+      <article id="detail" aria-label="Selected result" tabindex="-1"></article>
+    </div>
+    <footer>
+      <span>PolicyDelta · Built by Bao Nguyen</span>
+      <span>Priorities guide review. Sign-in outcomes depend on all applicable policies.</span>
+    </footer>
+    <noscript>This tool requires JavaScript. Open the downloaded HTML file in a browser with JavaScript enabled.</noscript>
+  </main>
+  <dialog id="modal" aria-labelledby="modalTitle">
+    <button aria-label="Close" id="dismiss"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+    <h2 id="modalTitle">Compare local files</h2>
+    <div id="offline">
+      <p>The public demo uses fictional data. To compare your own exports, download the self-contained viewer and open the saved file in a desktop browser.</p>
+      <p>Select <b>Compare files</b> and choose two JSON exports from the same tenant. The comparison runs locally. Keep real exports and reports private.</p>
+      <a class="primary button" href="./index.html" download="PolicyDelta.html">Download offline viewer</a>
+    </div>
+    <form id="files">
+      <p>Choose two complete Microsoft Graph exports from the same tenant. Files stay in this tab. Limit 5 MiB per file.</p>
+      <label>Baseline snapshot<input type="file" id="beforeFile" accept=".json" required></label>
+      <label>Current snapshot<input type="file" id="afterFile" accept=".json" required></label>
+      <label>Baseline checks (optional)<input type="file" id="checksFile" accept=".json"></label>
+      <div id="error" role="alert"></div>
+      <button class="primary" type="submit">Compare snapshots</button>
+    </form>
+  </dialog>
+  <script>/* Shared by the offline viewer and Node CLI. No I/O or tenant access. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.PolicyDelta = factory();
+})(globalThis, function () {
+  'use strict';
+
+  const states = new Set(['enabled', 'disabled', 'enabledForReportingButNotEnforced']);
+  const metadata = new Set(['createdDateTime', 'modifiedDateTime']);
+  const priorityOrder = { high: 0, review: 1, info: 2 };
+  const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+  const isText = value => typeof value === 'string' && value.trim().length > 0;
+  const compareText = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+
+  // Graph assignments and control lists are unordered. Keep other arrays in
+  // sequence so future order-sensitive fields are still compared faithfully.
+  const unordered = new Set([
+    'conditions.clientAppTypes', 'conditions.signInRiskLevels', 'conditions.userRiskLevels',
+    'conditions.servicePrincipalRiskLevels', 'conditions.insiderRiskLevels',
+    'grantControls.builtInControls', 'grantControls.termsOfUse',
+    'grantControls.customAuthenticationFactors', 'grantControls.authenticationStrength.allowedCombinations',
+    ...['include', 'exclude'].flatMap(prefix => [
+      ...['Users', 'Roles', 'Groups'].map(key => 'conditions.users.' + prefix + key),
+      'conditions.platforms.' + prefix + 'Platforms',
+      'conditions.applications.' + prefix + 'Applications',
+      'conditions.locations.' + prefix + 'Locations',
+      'conditions.clientApplications.' + prefix + 'ServicePrincipals',
+      'conditions.users.' + prefix + 'GuestsOrExternalUsers.externalTenants.members'
+    ]),
+    'conditions.applications.includeUserActions',
+    'conditions.applications.includeAuthenticationContextClassReferences'
+  ]);
+
+  function canonical(value, path = '', depth = 0) {
+    if (depth > 40) throw new Error('Policy nesting exceeds 40 levels.');
+    if (unordered.has(path) && value != null && !Array.isArray(value)) {
+      throw new Error('Expected a list in ' + path + '.');
+    }
+    if (Array.isArray(value)) {
+      if (unordered.has(path)) {
+        if (!value.every(isText)) throw new Error('Expected strings in ' + path + '.');
+        return [...value].sort();
+      }
+      return value.map(item => canonical(item, path + '[]', depth + 1));
+    }
+    if (!isObject(value)) return value;
+    const result = Object.create(null);
+    for (const key of Object.keys(value).sort()) {
+      if (key.startsWith('@odata.') || (!depth && metadata.has(key))) continue;
+      // Escape literal dots, keeping unknown fields distinct from nested paths.
+      const segment = key.replaceAll('~', '~0').replaceAll('.', '~1') || '~2';
+      result[key] = canonical(value[key], depth ? path + '.' + segment : segment, depth + 1);
+    }
+    return result;
+  }
+
+  function snapshot(data, label) {
+    if (data?.['@odata.nextLink']) {
+      throw new Error(label + ' has more pages. Combine all Graph pages before comparing.');
+    }
+    const policies = Array.isArray(data) ? data : data?.value;
+    if (!Array.isArray(policies)) throw new Error(label + ' must be a policy array or a Graph value array.');
+    if (data['@odata.count'] != null && data['@odata.count'] !== policies.length) {
+      throw new Error(label + ' count differs from the number of policies. Check the export.');
+    }
+    const index = new Map();
+    for (const [i, policy] of policies.entries()) {
+      const at = label + ' policy ' + (i + 1);
+      if (!isObject(policy) || !isText(policy.id) || policy.id !== policy.id.trim()) {
+        throw new Error(at + ' needs a nonempty id without surrounding spaces.');
+      }
+      if (!isText(policy.displayName)) throw new Error(at + ' needs a displayName.');
+      if (!states.has(policy.state)) throw new Error(at + ' has a missing or unsupported state.');
+      if (!isObject(policy.conditions)) throw new Error(at + ' needs a conditions object.');
+      if (policy.grantControls != null && !isObject(policy.grantControls)) {
+        throw new Error(at + ' has invalid grantControls.');
+      }
+      if (index.has(policy.id)) throw new Error(at + ' has a duplicate id.');
+      index.set(policy.id, canonical(policy));
+    }
+    return index;
+  }
+
+  function fieldsChanged(before, after, path = '') {
+    if (before === after) return [];
+    if (isObject(before) && isObject(after)) {
+      const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].sort();
+      return keys.flatMap(key => {
+        const segment = key.replaceAll('~', '~0').replaceAll('.', '~1') || '~2';
+        return fieldsChanged(before[key], after[key], path ? path + '.' + segment : segment);
+      });
+    }
+    if (JSON.stringify(before) === JSON.stringify(after)) return [];
+    // Missing and explicitly null remain distinguishable in JSON output.
+    const field = { path: path || 'policy' };
+    if (before !== undefined) field.before = before;
+    if (after !== undefined) field.after = after;
+    return [field];
+  }
+
+  function finding(priority, headline, guidance) {
+    return { priority, headline, guidance };
+  }
+
+  function describe(before, after, fields) {
+    if (!after) return finding(before.state === 'enabled' ? 'high' : 'info',
+      before.state === 'enabled' ? 'Enabled policy removed' : 'Inactive policy removed',
+      'Check that both exports cover the same tenant and scope. Confirm whether a replacement policy exists.');
+    if (!before) return finding(after.state === 'enabled' ? 'review' : 'info',
+      after.state === 'enabled' ? 'New policy enabled' : 'New inactive policy',
+      'Check which users and apps this policy targets, then verify the rollout plan with the policy owner.');
+
+    if (before.state === 'enabled' && after.state !== 'enabled') {
+      const reporting = after.state === 'enabledForReportingButNotEnforced';
+      return finding('high', reporting ? 'Enforcement changed to report-only' : 'Policy disabled',
+        reporting
+          ? 'This policy no longer enforces its controls. Confirm the change was approved and check whether another policy covers the same sign-ins.'
+          : 'Check the approval for disabling this policy and verify coverage for the affected users and apps.');
+    }
+    if (fields.every(field => field.path === 'displayName')) return finding('info', 'Policy renamed',
+      'The policy ID is unchanged. Update references that use the old display name.');
+    if (after.state !== 'enabled') return finding('info', 'Inactive policy updated',
+      'Review these settings before enabling the policy.');
+    if (before.state !== 'enabled') return finding('review', 'Policy enabled',
+      'Check the intended rollout scope and review recent sign-in results for unexpected interruptions.');
+
+    const oldGrant = before.grantControls;
+    const newGrant = after.grantControls;
+    const oldControls = Array.isArray(oldGrant?.builtInControls) ? oldGrant.builtInControls : [];
+    const newControls = Array.isArray(newGrant?.builtInControls) ? newGrant.builtInControls : [];
+    if (oldGrant?.operator === 'AND' && newGrant?.operator === 'OR' &&
+        new Set(newControls).size > 1) {
+      return finding('high', 'Grant changed from AND to OR',
+        'One of the listed controls can now satisfy this grant. Check whether the policy should still require all of them.');
+    }
+    if (oldControls.some(control => !newControls.includes(control))) {
+      return finding('high', 'Grant control removed',
+        'Check for a replacement requirement, such as an authentication strength. Review the remaining controls together.');
+    }
+    for (const key of ['excludeGroups', 'excludeUsers', 'excludeRoles']) {
+      const prior = before.conditions.users?.[key];
+      const current = after.conditions.users?.[key];
+      const existing = new Set(Array.isArray(prior) ? prior : []);
+      if (Array.isArray(current) && current.some(id => !existing.has(id))) {
+        const type = { excludeGroups: 'Group', excludeUsers: 'User', excludeRoles: 'Role' }[key];
+        return finding('review', type + ' exclusion added',
+          'Verify the excluded identities, the business reason for the exception and when it should be reviewed.');
+      }
+    }
+    return finding('review', 'Policy settings updated',
+      'Review all changed fields against the approved configuration and check the affected assignments.');
+  }
+
+  // Only model an isolated grant expression. A matching assignment is assumed.
+  // Other policies, authentication strength and session controls are out of scope.
+  function grantMatrix(a, b, fields) {
+    if (a?.state !== 'enabled' || b?.state !== 'enabled' ||
+        fields.length !== 1 || fields[0].path !== 'grantControls.operator') return;
+    const grant = b.grantControls;
+    const controls = grant.builtInControls;
+    if (!['AND', 'OR'].includes(a.grantControls.operator) || !['AND', 'OR'].includes(grant.operator) ||
+        JSON.stringify(controls) !== '["compliantDevice","mfa"]') return;
+    for (const [key, value] of Object.entries(grant)) {
+      if (['operator', 'builtInControls'].includes(key) || value == null) continue;
+      if (['customAuthenticationFactors', 'termsOfUse'].includes(key) && Array.isArray(value) && !value.length) continue;
+      return;
+    }
+    const rows = [];
+    for (const mfa of [false, true]) {
+      for (const compliantDevice of [false, true]) {
+        const passes = operator => operator === 'AND' ? mfa && compliantDevice : mfa || compliantDevice;
+        rows.push({ mfa, compliantDevice, before: passes(a.grantControls.operator), after: passes(grant.operator) });
+      }
+    }
+    return rows;
+  }
+
+  // Evaluate the current snapshot independently of the diff. A quiet diff can
+  // still violate an approved baseline if the same drift exists in both files.
+  function validateChecks(index, config) {
+    if (config?.version !== 1 || !Array.isArray(config.rules) || !config.rules.length ||
+        Object.keys(config).some(key => !['version', 'rules'].includes(key))) {
+      throw new Error('Checks require version 1 and a nonempty rules array.');
+    }
+    const names = new Set();
+    return config.rules.map((rule, i) => {
+      if (!isText(rule?.name) || names.has(rule.name) || !isText(rule.policyId) ||
+          !isObject(rule.expect) || !Object.keys(rule.expect).length ||
+          Object.keys(rule).some(key => !['name', 'policyId', 'expect'].includes(key))) {
+        throw new Error('Check ' + (i + 1) + ' needs a unique name, policyId and nonempty expect object.');
+      }
+      names.add(rule.name);
+      const policy = index.get(rule.policyId);
+      const failures = [];
+      for (const [path, target] of Object.entries(rule.expect)) {
+        if (!/^[a-zA-Z][a-zA-Z0-9]*(\.[a-zA-Z][a-zA-Z0-9]*)*$/.test(path) ||
+            path.split('.').length > 40 || metadata.has(path)) {
+          throw new Error('Invalid check field in rule ' + (i + 1) + '.');
+        }
+        const expected = canonical(target, path, 1);
+        if (!policy) continue;
+        const actual = path.split('.').reduce((obj, key) =>
+          isObject(obj) && Object.hasOwn(obj, key) ? obj[key] : undefined, policy);
+        if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+          failures.push({ path, expected, ...(actual === undefined ? { missing: true } : { actual }) });
+        }
+      }
+      if (!policy) failures.push({ path: 'policy', missing: true });
+      return { name: rule.name, policyId: rule.policyId, passed: !failures.length, failures };
+    });
+  }
+
+  function compare(beforeData, afterData, checks) {
+    const before = snapshot(beforeData, 'Baseline');
+    const after = snapshot(afterData, 'Current snapshot');
+    const changes = [];
+    const summary = {
+      before: before.size, after: after.size, added: 0, removed: 0,
+      modified: 0, unchanged: 0, high: 0, review: 0, info: 0
+    };
+    for (const id of new Set([...before.keys(), ...after.keys()])) {
+      const a = before.get(id);
+      const b = after.get(id);
+      const fields = fieldsChanged(a, b);
+      if (fields.length === 0) {
+        summary.unchanged++;
+        continue;
+      }
+      const kind = !a ? 'added' : !b ? 'removed' : 'modified';
+      const description = describe(a, b, fields);
+      summary[kind]++;
+      summary[description.priority]++;
+      const change = { id, name: (b || a).displayName, kind, ...description, fields };
+      const matrix = grantMatrix(a, b, fields);
+      if (matrix) change.matrix = matrix;
+      changes.push(change);
+    }
+    changes.sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority] ||
+      compareText(a.name, b.name) || compareText(a.id, b.id));
+    const report = { summary, changes };
+    if (checks !== undefined) report.checks = validateChecks(after, checks);
+    return report;
+  }
+  return { compare };
+});
+</script>
+  <script type="application/json" id="demo">[{"value":[{"id":"96bbe4cc-ccb8-5fbb-bb44-a1020a0dd9ba","displayName":"Block legacy authentication","state":"enabled","conditions":{"applications":{"includeApplications":["All"],"excludeApplications":[],"includeUserActions":[]},"users":{"includeUsers":["All"],"excludeUsers":[],"includeGroups":[],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"clientAppTypes":["exchangeActiveSync","other"],"signInRiskLevels":[],"userRiskLevels":[]},"grantControls":{"operator":"OR","builtInControls":["block"],"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"70a715e2-200e-5ee0-aae0-986592898db0","displayName":"Require MFA for administrators","state":"enabled","conditions":{"applications":{"includeApplications":["All"],"excludeApplications":[],"includeUserActions":[]},"users":{"includeUsers":[],"excludeUsers":[],"includeGroups":["b797b13b-dc5e-591b-b0a4-d01df4d93794"],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"clientAppTypes":["all"],"signInRiskLevels":[],"userRiskLevels":[]},"grantControls":{"operator":"OR","builtInControls":["mfa"],"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"bb2707e3-44a5-5ebd-b7f9-26b2429c7473","displayName":"Require compliant devices","state":"enabled","conditions":{"applications":{"includeApplications":["Office365"],"excludeApplications":[],"includeUserActions":[]},"users":{"includeUsers":[],"excludeUsers":[],"includeGroups":["ac07c36a-616d-5356-83b4-af196383bb71"],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"clientAppTypes":["all"],"signInRiskLevels":[],"userRiskLevels":[]},"grantControls":{"operator":"AND","builtInControls":["mfa","compliantDevice"],"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"9917f61b-d130-50fb-ac09-53c4839674d1","displayName":"Require MFA for guest access","state":"enabled","conditions":{"applications":{"includeApplications":["All"],"excludeApplications":[],"includeUserActions":[]},"users":{"includeUsers":["GuestsOrExternalUsers"],"excludeUsers":[],"includeGroups":[],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"clientAppTypes":["all"],"signInRiskLevels":[],"userRiskLevels":[]},"grantControls":{"operator":"OR","builtInControls":["mfa"],"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"a3cf0e88-db19-5781-a0ed-09dc7bba3bd5","displayName":"Protect mobile Office apps","state":"enabled","conditions":{"applications":{"includeApplications":["Office365"],"excludeApplications":[],"includeUserActions":[]},"users":{"includeUsers":["All"],"excludeUsers":[],"includeGroups":[],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"clientAppTypes":["mobileAppsAndDesktopClients"],"signInRiskLevels":[],"userRiskLevels":[],"platforms":{"includePlatforms":["android","iOS"],"excludePlatforms":[]}},"grantControls":{"operator":"OR","builtInControls":["compliantApplication"],"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"18f1e8b4-de2c-52d1-8e78-95eab6ffa79d","displayName":"Block high-risk sign-ins","state":"enabled","conditions":{"applications":{"includeApplications":["All"],"excludeApplications":[],"includeUserActions":[]},"users":{"includeUsers":["All"],"excludeUsers":[],"includeGroups":[],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"clientAppTypes":["all"],"signInRiskLevels":["high"],"userRiskLevels":[]},"grantControls":{"operator":"OR","builtInControls":["block"],"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"2db69539-866f-516e-9ff8-4eaf4f10c2d3","displayName":"Require MFA for risky users","state":"enabled","conditions":{"applications":{"includeApplications":["All"],"excludeApplications":[],"includeUserActions":[]},"users":{"includeUsers":["All"],"excludeUsers":[],"includeGroups":[],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"clientAppTypes":["all"],"signInRiskLevels":[],"userRiskLevels":["medium","high"]},"grantControls":{"operator":"OR","builtInControls":["mfa"],"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"0176f378-9498-5c9d-8ef0-ed0b35359c90","displayName":"Restrict payroll to office networks","state":"enabled","conditions":{"applications":{"includeApplications":["577a4b95-2156-5ed5-8df2-8887ff641878"],"excludeApplications":[],"includeUserActions":[]},"users":{"includeUsers":["All"],"excludeUsers":[],"includeGroups":[],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"clientAppTypes":["all"],"signInRiskLevels":[],"userRiskLevels":[],"locations":{"includeLocations":["All"],"excludeLocations":["e0df8845-5c73-5130-8a76-31b0836cfeda"]}},"grantControls":{"operator":"OR","builtInControls":["block"],"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"0ef80638-1836-50b2-87ac-91b05d62343b","displayName":"Require MFA to register devices","state":"enabled","conditions":{"applications":{"includeApplications":[],"excludeApplications":[],"includeUserActions":["urn:user:registerdevice"]},"users":{"includeUsers":["All"],"excludeUsers":[],"includeGroups":[],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"clientAppTypes":["all"],"signInRiskLevels":[],"userRiskLevels":[]},"grantControls":{"operator":"OR","builtInControls":["mfa"],"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"ce184059-9112-521d-91fb-d2b5a670e0c2","displayName":"Block contractors from admin portals","state":"enabled","conditions":{"applications":{"includeApplications":["MicrosoftAdminPortals"],"excludeApplications":[],"includeUserActions":[]},"users":{"includeUsers":[],"excludeUsers":[],"includeGroups":["52b0f9c6-eddf-58d7-b853-e613540e7c93"],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"clientAppTypes":["all"],"signInRiskLevels":[],"userRiskLevels":[]},"grantControls":{"operator":"OR","builtInControls":["block"],"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"471026d0-f6eb-5d6a-a445-e629ed791e11","displayName":"Protect security info registration","state":"enabled","conditions":{"applications":{"includeApplications":[],"excludeApplications":[],"includeUserActions":["urn:user:registersecurityinfo"]},"users":{"includeUsers":["All"],"excludeUsers":[],"includeGroups":[],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"clientAppTypes":["all"],"signInRiskLevels":[],"userRiskLevels":[]},"grantControls":{"operator":"OR","builtInControls":["mfa"],"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"b2cd835e-ded2-5695-8c31-9b75ff838f5d","displayName":"Pilot managed desktops","state":"enabledForReportingButNotEnforced","conditions":{"applications":{"includeApplications":["c0c3b69d-e0b0-5814-b56a-6af7aa7dd3b0"],"excludeApplications":[],"includeUserActions":[]},"users":{"includeUsers":["All"],"excludeUsers":[],"includeGroups":[],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"clientAppTypes":["all"],"signInRiskLevels":[],"userRiskLevels":[],"platforms":{"includePlatforms":["windows","macOS"],"excludePlatforms":[]}},"grantControls":{"operator":"OR","builtInControls":["compliantDevice"],"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null}]},{"value":[{"id":"96bbe4cc-ccb8-5fbb-bb44-a1020a0dd9ba","displayName":"Block legacy authentication","state":"enabledForReportingButNotEnforced","conditions":{"applications":{"includeApplications":["All"],"excludeApplications":[],"includeUserActions":[]},"users":{"includeUsers":["All"],"excludeUsers":[],"includeGroups":[],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"clientAppTypes":["exchangeActiveSync","other"],"signInRiskLevels":[],"userRiskLevels":[]},"grantControls":{"operator":"OR","builtInControls":["block"],"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"70a715e2-200e-5ee0-aae0-986592898db0","displayName":"Require MFA for administrators","state":"enabled","conditions":{"applications":{"includeApplications":["All"],"excludeApplications":[],"includeUserActions":[]},"users":{"includeUsers":[],"excludeUsers":[],"includeGroups":["b797b13b-dc5e-591b-b0a4-d01df4d93794"],"excludeGroups":["661e375a-e125-5706-9e23-dce726779dea"],"includeRoles":[],"excludeRoles":[]},"clientAppTypes":["all"],"signInRiskLevels":[],"userRiskLevels":[]},"grantControls":{"operator":"OR","builtInControls":["mfa"],"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"bb2707e3-44a5-5ebd-b7f9-26b2429c7473","displayName":"Require compliant devices","state":"enabled","conditions":{"applications":{"includeApplications":["Office365"],"excludeApplications":[],"includeUserActions":[]},"users":{"includeUsers":[],"excludeUsers":[],"includeGroups":["ac07c36a-616d-5356-83b4-af196383bb71"],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"clientAppTypes":["all"],"signInRiskLevels":[],"userRiskLevels":[]},"grantControls":{"operator":"OR","builtInControls":["mfa","compliantDevice"],"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"9917f61b-d130-50fb-ac09-53c4839674d1","displayName":"Require MFA for guest access","state":"enabled","conditions":{"applications":{"includeApplications":["All"],"excludeApplications":[],"includeUserActions":[]},"users":{"includeUsers":["GuestsOrExternalUsers"],"excludeUsers":[],"includeGroups":[],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"clientAppTypes":["all"],"signInRiskLevels":[],"userRiskLevels":[]},"grantControls":{"operator":"OR","builtInControls":["mfa"],"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"a3cf0e88-db19-5781-a0ed-09dc7bba3bd5","displayName":"Protect mobile Office apps","state":"enabled","conditions":{"applications":{"includeApplications":["Office365"],"excludeApplications":[],"includeUserActions":[]},"users":{"includeUsers":["All"],"excludeUsers":[],"includeGroups":[],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"clientAppTypes":["mobileAppsAndDesktopClients"],"signInRiskLevels":[],"userRiskLevels":[],"platforms":{"includePlatforms":["android","iOS"],"excludePlatforms":[]}},"grantControls":{"operator":"OR","builtInControls":["compliantApplication"],"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"18f1e8b4-de2c-52d1-8e78-95eab6ffa79d","displayName":"Block high-risk sign-ins","state":"enabled","conditions":{"applications":{"includeApplications":["All"],"excludeApplications":[],"includeUserActions":[]},"users":{"includeUsers":["All"],"excludeUsers":[],"includeGroups":[],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"clientAppTypes":["all"],"signInRiskLevels":["high"],"userRiskLevels":[]},"grantControls":{"operator":"OR","builtInControls":["block"],"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"2db69539-866f-516e-9ff8-4eaf4f10c2d3","displayName":"Require MFA for risky users","state":"enabled","conditions":{"applications":{"includeApplications":["All"],"excludeApplications":[],"includeUserActions":[]},"users":{"includeUsers":["All"],"excludeUsers":[],"includeGroups":[],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"clientAppTypes":["all"],"signInRiskLevels":[],"userRiskLevels":["high","medium"]},"grantControls":{"operator":"OR","builtInControls":["mfa"],"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"0176f378-9498-5c9d-8ef0-ed0b35359c90","displayName":"Restrict payroll to office networks","state":"enabled","conditions":{"applications":{"includeApplications":["577a4b95-2156-5ed5-8df2-8887ff641878"],"excludeApplications":[],"includeUserActions":[]},"users":{"includeUsers":["All"],"excludeUsers":[],"includeGroups":[],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"clientAppTypes":["all"],"signInRiskLevels":[],"userRiskLevels":[],"locations":{"includeLocations":["All"],"excludeLocations":["e0df8845-5c73-5130-8a76-31b0836cfeda"]}},"grantControls":{"operator":"OR","builtInControls":["block"],"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"0ef80638-1836-50b2-87ac-91b05d62343b","displayName":"Require MFA to register devices","state":"enabled","conditions":{"applications":{"includeApplications":[],"excludeApplications":[],"includeUserActions":["urn:user:registerdevice"]},"users":{"includeUsers":["All"],"excludeUsers":[],"includeGroups":[],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"clientAppTypes":["all"],"signInRiskLevels":[],"userRiskLevels":[]},"grantControls":{"operator":"OR","builtInControls":["mfa"],"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"ce184059-9112-521d-91fb-d2b5a670e0c2","displayName":"Block contractors from admin portals","state":"enabled","conditions":{"applications":{"includeApplications":["MicrosoftAdminPortals"],"excludeApplications":[],"includeUserActions":[]},"users":{"includeUsers":[],"excludeUsers":[],"includeGroups":["52b0f9c6-eddf-58d7-b853-e613540e7c93"],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"clientAppTypes":["all"],"signInRiskLevels":[],"userRiskLevels":[]},"grantControls":{"operator":"OR","builtInControls":["block"],"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"471026d0-f6eb-5d6a-a445-e629ed791e11","displayName":"Protect security info registration","state":"enabled","conditions":{"applications":{"includeApplications":[],"excludeApplications":[],"includeUserActions":["urn:user:registersecurityinfo"]},"users":{"includeUsers":["All"],"excludeUsers":[],"includeGroups":[],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"clientAppTypes":["all"],"signInRiskLevels":[],"userRiskLevels":[]},"grantControls":{"operator":"OR","builtInControls":["mfa"],"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null},{"id":"1acae9d7-d6ce-59b4-a213-5f60f15f6ccb","displayName":"Require MFA for remote access","state":"enabled","conditions":{"applications":{"includeApplications":["da377317-52ec-528f-8449-27699da52416"],"excludeApplications":[],"includeUserActions":[]},"users":{"includeUsers":["All"],"excludeUsers":[],"includeGroups":[],"excludeGroups":[],"includeRoles":[],"excludeRoles":[]},"clientAppTypes":["all"],"signInRiskLevels":[],"userRiskLevels":[]},"grantControls":{"operator":"OR","builtInControls":["mfa"],"customAuthenticationFactors":[],"termsOfUse":[]},"sessionControls":null}]},{"version":1,"rules":[{"name":"Enforce the legacy authentication block","policyId":"96bbe4cc-ccb8-5fbb-bb44-a1020a0dd9ba","expect":{"state":"enabled","conditions.clientAppTypes":["other","exchangeActiveSync"],"grantControls.builtInControls":["block"]}},{"name":"Require both MFA and device compliance","policyId":"bb2707e3-44a5-5ebd-b7f9-26b2429c7473","expect":{"state":"enabled","grantControls.operator":"AND","grantControls.builtInControls":["compliantDevice","mfa"]}},{"name":"Keep the approved list of group exceptions","policyId":"70a715e2-200e-5ee0-aae0-986592898db0","expect":{"conditions.users.excludeGroups":[]}},{"name":"Keep the guest MFA policy enabled","policyId":"9917f61b-d130-50fb-ac09-53c4839674d1","expect":{"state":"enabled","grantControls.builtInControls":["mfa"]}}]}]</script>
+  <script>(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const make = (tag, cls, text) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  };
+  const json = value => JSON.stringify(value, null, 2);
+  const title = key => key[0].toUpperCase() + key.slice(1);
+  const local = location.protocol === 'file:';
+  const demo = JSON.parse($('demo').textContent);
+  let report, section, filter, selected;
+  const status = item => item.priority || (item.passed ? 'passed' : 'failed');
+  const labels = {high: 'High', review: 'Review', info: 'Info', passed: 'Passed', failed: 'Failed'};
+  const tag = item => make('span', 'badge ' + status(item), labels[status(item)]);
+
+  function summary() {
+    const s = report.summary;
+    const errors = report.checks?.filter(c => !c.passed).length;
+    const metrics = [
+      ['Snapshot size', s.before + ' → ' + s.after, 'Policies before and after'],
+      ['Policy changes', report.changes.length, s.modified + ' modified · ' + s.added + ' added · ' + s.removed + ' removed'],
+      ['High priority', s.high, s.review + ' for review · ' + s.info + ' informational'],
+      ...(report.checks ? [['Baseline checks', errors + ' failed', (report.checks.length - errors) + ' of ' + report.checks.length + ' passed']] :
+        [['Unchanged', s.unchanged, 'Matching policy settings']])
+    ];
+    $('summary').replaceChildren(...metrics.map(([label, value, note]) => {
+      const card = make('div', 'metric');
+      card.append(make('div', 'eyebrow', label), make('strong', '', value), make('small', '', note));
+      return card;
+    }));
+  }
+
+  function show(data, sources) {
+    const result = PolicyDelta.compare(...data);
+    report = result;
+    $('origin').textContent = sources ? 'Local files' : 'Synthetic demo';
+    $('baseline').textContent = (sources || ['before.json'])[0];
+    $('current').textContent = sources ? sources[1] : 'after.json';
+    $('reset').hidden = !sources;
+    $('checks').hidden = !report.checks;
+    $('changes').querySelector('span').textContent = report.changes.length;
+    $('checks').querySelector('span').textContent = report.checks?.length || 0;
+    summary();
+    switchTo('changes');
+  }
+
+  function switchTo(key) {
+    section = key;
+    filter = 'all';
+    selected = key === 'changes' ? report.changes.find(c => c.matrix) : null;
+    for (const id of ['changes', 'checks']) $(id).setAttribute('aria-pressed', String(id === key));
+    $('query').value = '';
+    $('query').placeholder = key === 'changes' ? 'Search policies' : 'Search checks';
+    render();
+  }
+
+  function render() {
+    const isDiff = section === 'changes';
+    const query = $('query').value.trim().toLowerCase();
+    const rows = report[section].filter(item =>
+      [item.name, item.id, item.policyId, item.headline, ...(item.fields?.map(f => f.path) || [])]
+        .filter(Boolean).join(' ').toLowerCase().includes(query));
+    const choices = isDiff ? ['all', 'high', 'review', 'info'] : ['all', 'failed', 'passed'];
+    $('filters').replaceChildren(...choices.map(key => {
+      const count = rows.filter(r => key === 'all' || status(r) === key).length;
+      const button = make('button', '', (labels[key] || 'All') + ' ' + count);
+      button.setAttribute('aria-pressed', String(filter === key));
+      button.onclick = () => {
+        filter = key;
+        render();
+        $('filters').querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+      };
+      return button;
+    }));
+    const visible = rows.filter(item => filter === 'all' || filter === status(item));
+    if (!visible.includes(selected)) selected = visible[0];
+    const picker = $('picker');
+    picker.replaceChildren(...visible.map(item => make('option', '', item.name + ' · ' + labels[status(item)])));
+    picker.hidden = !visible.length;
+    picker.selectedIndex = visible.indexOf(selected);
+    picker.onchange = () => {
+      selected = visible[picker.selectedIndex];
+      render();
+    };
+    const list = $('list');
+    list.replaceChildren();
+    for (const item of visible) {
+      const button = make('button', 'item');
+      const note = isDiff ? item.headline : item.passed ? 'All expected fields match' :
+        item.failures.map(f => f.path).join(', ');
+      const names = make('span', 'names');
+      names.append(make('b', '', item.name), make('small', '', note));
+      button.append(names, tag(item));
+      button.setAttribute('aria-pressed', String(item === selected));
+      button.onclick = () => {
+        selected = item;
+        picker.selectedIndex = visible.indexOf(item);
+        for (const other of list.children) other.setAttribute('aria-pressed', String(other === button));
+        detail(item);
+        if (matchMedia('(max-width: 830px)').matches) {
+          $('detail').focus({ preventScroll: true });
+          $('detail').scrollIntoView({ block: 'start' });
+        }
+      };
+      list.append(button);
+    }
+    if (selected) detail(selected);
+    else {
+      const empty = !report[section].length;
+      list.append(make('p', 'empty', empty ? 'No changes detected' : 'No matching results'));
+      $('detail').replaceChildren(make('p', 'empty', empty ?
+        'No configuration differences were found in these snapshots.' : 'Try a different search or filter.'));
+    }
+  }
+
+  function valueText(value) {
+    if (value === undefined) return 'Absent';
+    if (value === 'enabledForReportingButNotEnforced') return 'Report-only';
+    if (value === 'enabled' || value === 'disabled') return title(value);
+    if (Array.isArray(value) && !value.length) return 'Empty list';
+    return typeof value === 'string' ? value : json(value);
+  }
+
+  function diffBlock(path, a, b, checking) {
+    const block = make('div', 'field');
+    block.append(make('div', 'path', path));
+    const pair = make('div', 'pair');
+    const names = checking ? ['Expected', 'Actual'] : ['Before', 'After'];
+    for (const [index, value] of [a, b].entries()) {
+      const cell = make('div');
+      cell.append(make('div', 'eyebrow', names[index]), make('pre', 'value', valueText(value)));
+      if (index) pair.append(make('div', 'arrow', '→'));
+      pair.append(cell);
+    }
+    block.append(pair);
+    return block;
+  }
+
+  function matrix(item) {
+    const box = make('section', 'matrix');
+    const changed = item.matrix.filter(r => r.before !== r.after).length;
+    const heading = make('h3', '', 'Grant simulation');
+    heading.append(make('span', '', changed + ' outcomes changed'));
+    const table = make('table');
+    const header = table.createTHead().insertRow();
+    for (const label of ['MFA met', 'Compliant device', 'Before', 'After']) header.append(make('th', '', label));
+    const body = table.createTBody();
+    for (const row of item.matrix) {
+      const tr = body.insertRow();
+      if (row.before !== row.after) tr.className = 'changed';
+      for (const cond of [row.mfa, row.compliantDevice]) tr.insertCell().textContent = cond ? 'Yes' : 'No';
+      for (const passes of [row.before, row.after]) {
+        const td = tr.insertCell();
+        td.textContent = passes ? 'Pass' : 'Fail';
+        td.className = passes ? 'good' : 'miss';
+      }
+    }
+    box.append(heading, table, make('p', 'note', 'Assumes the policy applies. This evaluates one grant only. Other policies and session controls can still affect access.'));
+    return box;
+  }
+
+  function detail(item) {
+    const panel = $('detail');
+    const checking = section === 'checks';
+    const top = make('div', 'topline');
+    top.append(tag(item), make('span', 'eyebrow', checking ? 'Baseline check' : title(item.kind) + ' policy'));
+    const raw = make('details');
+    raw.append(make('summary', '', 'View JSON evidence'), make('pre', 'raw', json(item)));
+    panel.replaceChildren(top, make('h2', '', item.name));
+    if (checking) {
+      panel.append(make('p', 'lead', item.passed ? 'All expected fields match the current snapshot.' :
+        'The current snapshot differs from the approved settings.'), make('p', 'path', 'Policy ID · ' + item.policyId));
+      for (const f of item.failures) {
+        if (f.path === 'policy') panel.append(make('p', 'lead', 'The required policy is missing.'));
+        else panel.append(diffBlock(f.path, f.expected, f.actual, true));
+      }
+    } else {
+      if (!item.matrix) panel.append(make('p', 'lead', item.guidance));
+      for (const f of item.fields) panel.append(diffBlock(f.path, f.before, f.after, false));
+      if (item.matrix) panel.append(matrix(item));
+    }
+    panel.append(raw);
+  }
+
+  async function read(file) {
+    if (file.size > 5 * 1024 * 1024) throw new Error(file.name + ' exceeds 5 MiB.');
+    try {
+      return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer()));
+    } catch {
+      throw new Error('Could not read ' + file.name + ' as UTF-8 JSON.');
+    }
+  }
+  $('loadLabel').textContent = local ? 'Compare files' : 'Use offline';
+  $('modalTitle').textContent = local ? 'Compare local files' : 'Use PolicyDelta offline';
+  $('offline').hidden = local;
+  $('files').hidden = !local;
+  $('load').onclick = () => {
+    $('error').textContent = '';
+    $('modal').showModal();
+  };
+  $('dismiss').onclick = () => $('modal').close();
+  $('modal').onclose = () => $('files').reset();
+  $('files').onsubmit = async event => {
+    event.preventDefault();
+    if (!local) return;
+    const files = ['beforeFile', 'afterFile', 'checksFile'].map(id => $(id).files[0]).filter(Boolean);
+    const submit = $('files').querySelector('button');
+    submit.disabled = true;
+    try {
+      const data = await Promise.all(files.map(read));
+      if (!$('modal').open) return;
+      show(data, files.map(file => file.name));
+      $('modal').close();
+    } catch (error) {
+      $('error').textContent = error.message;
+    } finally {
+      submit.disabled = false;
+    }
+  };
+  $('reset').onclick = () => show(demo);
+  $('export').onclick = () => {
+    const url = URL.createObjectURL(new Blob([json(report)], { type: 'application/json' }));
+    const a = make('a');
+    a.href = url;
+    a.download = 'policy-delta-report.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  };
+  $('query').oninput = render;
+  $('changes').onclick = () => switchTo('changes');
+  $('checks').onclick = () => switchTo('checks');
+  show(demo);
+})();
+</script>
+</body>
+</html>
