@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore changes in Microsoft Entra Conditional Access with synthetic snapshots and an offline comparison tool.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'; connect-src 'none'">
+  <title>PolicyDelta · Microsoft Entra Conditional Access</title>
+  <style>@@STYLE@@</style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+    <symbol id="open" viewBox="0 0 24 24"><path d="M3 6h6l2 3h10v10H3zM3 12h18"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3 6v5c0 5 6 10 9 11 3-1 9-6 9-11V6zM8 12l3 3 5-6"/></symbol>
+    <symbol id="branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M6 8v8m12-8c0 6-12 2-12 8"/></symbol>
+  </svg>
+  <header><div class="wrap nav">
+    <div class="brand"><svg width="34" height="31" viewBox="0 0 56 48" aria-hidden="true"><path d="M0 48L28 0L56 48H21L27 38H39L28 19L11 48Z" fill="#57e0c3"/></svg>PolicyDelta</div>
+    <span class="nav-sub">Microsoft Entra ID</span>
+    <span id="origin">Synthetic demo</span>
+    <a href="https://github.com/nguyencbao97/policy-delta" target="_blank" rel="noopener noreferrer" class="repo"><svg class="icon" aria-hidden="true"><use href="#branch"/></svg>GitHub</a>
+  </div></header>
+  <main class="wrap">
+    <div class="titlebar">
+      <div>
+        <h1>Conditional Access review</h1>
+        <div id="sources"><span id="baseline"></span><svg class="icon" aria-label="to"><use href="#arrow"/></svg><span id="current"></span></div>
+      </div>
+      <div class="actions">
+        <button id="reset" hidden>Reset demo</button>
+        <button id="export"><svg class="icon" aria-hidden="true"><use href="#download"/></svg>Export JSON</button>
+        <button class="primary" id="load"><svg class="icon" aria-hidden="true"><use href="#open"/></svg><span id="loadLabel">Use offline</span></button>
+      </div>
+    </div>
+    <section aria-label="Comparison summary" id="summary"></section>
+    <div class="toolbar">
+      <div class="tabs">
+        <button id="changes" aria-pressed="true">Policy changes <span></span></button>
+        <button id="checks" aria-pressed="false">Baseline checks <span></span></button>
+      </div>
+      <label class="search"><svg class="icon" aria-hidden="true"><use href="#search"/></svg><input type="search" id="query" autocomplete="off" aria-label="Search results" placeholder="Search policies"></label>
+    </div>
+    <div id="workspace">
+      <aside aria-label="Results"><div id="filters"></div><select id="picker" aria-label="Select a result"></select><div id="list"></div></aside>
+      <article id="detail" aria-label="Selected result" tabindex="-1"></article>
+    </div>
+    <footer>
+      <span>PolicyDelta · Built by Bao Nguyen</span>
+      <span>Priorities guide review. Sign-in outcomes depend on all applicable policies.</span>
+    </footer>
+    <noscript>This tool requires JavaScript. Open the downloaded HTML file in a browser with JavaScript enabled.</noscript>
+  </main>
+  <dialog id="modal" aria-labelledby="modalTitle">
+    <button aria-label="Close" id="dismiss"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+    <h2 id="modalTitle">Compare local files</h2>
+    <div id="offline">
+      <p>The public demo uses fictional data. To compare your own exports, download the self-contained viewer and open the saved file in a desktop browser.</p>
+      <p>Select <b>Compare files</b> and choose two JSON exports from the same tenant. The comparison runs locally. Keep real exports and reports private.</p>
+      <a class="primary button" href="./index.html" download="PolicyDelta.html">Download offline viewer</a>
+    </div>
+    <form id="files">
+      <p>Choose two complete Microsoft Graph exports from the same tenant. Files stay in this tab. Limit 5 MiB per file.</p>
+      <label>Baseline snapshot<input type="file" id="beforeFile" accept=".json" required></label>
+      <label>Current snapshot<input type="file" id="afterFile" accept=".json" required></label>
+      <label>Baseline checks (optional)<input type="file" id="checksFile" accept=".json"></label>
+      <div id="error" role="alert"></div>
+      <button class="primary" type="submit">Compare snapshots</button>
+    </form>
+  </dialog>
+  <script>@@ENGINE@@</script>
+  <script type="application/json" id="demo">@@EXAMPLES@@</script>
+  <script>@@VIEWER@@</script>
+</body>
+</html>
