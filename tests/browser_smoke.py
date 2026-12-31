@@ -49,8 +49,13 @@ def smoke(page):
     with page.expect_download() as download:
         page.locator("#export").click()
     report = json.loads(Path(download.value.path()).read_text())
-    cli = subprocess.check_output(["node", "src/cli.cjs", BEFORE, AFTER, "--checks", CHECKS, "--json"])
-    assert report == json.loads(cli), "Viewer export differs from CLI"
+    cli = subprocess.run(
+        ["node", "src/cli.cjs", BEFORE, AFTER, "--checks", CHECKS, "--json"],
+        capture_output=True, check=False, timeout=10,
+    )
+    # The synthetic current snapshot deliberately violates three checks.
+    assert cli.returncode == 2, cli.stderr
+    assert report == json.loads(cli.stdout), "Viewer export differs from CLI"
 
     compare_files(page, BEFORE, BEFORE, CHECKS)
     assert "No changes" in page.locator("#list").inner_text()
