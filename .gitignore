@@ -1,0 +1,18 @@
+# Keep local tenant data and reports outside the repository.
+*.json
+!package.json
+!examples/before.json
+!examples/after.json
+!examples/checks.json
+*.csv
+*.jsonl
+*.log
+*.har
+*.pem
+*.pfx
+.env*
+private/
+reports/
+snapshots/
+node_modules/
+.DS_Store

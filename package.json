@@ -1,0 +1,13 @@
+{
+  "name": "policy-delta",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline Microsoft Entra Conditional Access policy comparisons and baseline checks",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "demo": "node src/cli.cjs examples/before.json examples/after.json",
+    "test": "node --test",
+    "build": "node scripts/build.cjs",
+    "verify": "node scripts/build.cjs --check"
+  }
+}
